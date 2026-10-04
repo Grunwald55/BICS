@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BICS · Batch Image Compression & Sanitation</title>
+<style>
+:root{color-scheme:light;--ink:#18332d;--muted:#61736d;--green:#176d52;--line:#dce4dd;--paper:#fff;--bg:#f3f5ef;--amber:#8b530b;--red:#a03131;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:9px 15px;font-weight:600}button:hover:not(:disabled){background:#edf4ee;border-color:#99b4a5}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--green);color:white;border-color:var(--green)}button.danger{color:var(--red)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c89d37;outline-offset:3px}header{max-width:1300px;margin:auto;padding:32px 32px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:14px}.logo{width:47px;height:47px;background:var(--ink);color:#e6edb6;display:grid;place-items:center;border-radius:12px;font-size:25px;font-weight:700}h1{font-size:25px;line-height:1.1;margin:0;letter-spacing:-1px}header p{margin:6px 0 0;color:var(--muted);font-size:13px}.badge{background:#e3ecdf;padding:6px 12px;border-radius:25px;font-size:12px;white-space:nowrap}main{max-width:1300px;margin:auto;padding:0 32px 32px}.intro{margin-bottom:24px}.intro h2{font-size:32px;letter-spacing:-1px;margin:8px 0}.intro p{color:var(--muted);margin:0}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}.drop{margin:20px;border:2px dashed #bccfc0;border-radius:10px;text-align:center;padding:28px 16px;background:#fafcf7;transition:.15s}.drop.over{background:#dfeedd;border-color:var(--green)}.drop strong{display:block;font-size:18px;margin:7px 0}.drop p{color:var(--muted);font-size:13px;margin:5px 0 16px}.drop-icon{font-size:27px;color:var(--green)}.buttons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.queue-head{display:flex;justify-content:space-between;align-items:center;padding:0 20px 14px;gap:12px}.queue-head h3{font-size:15px;margin:0}.small{font-size:12px;color:var(--muted)}.table-wrap{max-height:410px;overflow:auto;min-height:160px}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);position:sticky;top:0;background:#f7f9f5;z-index:1}td,th{padding:12px 16px;border-top:1px solid var(--line)}td:first-child{max-width:330px;overflow-wrap:anywhere}td:nth-child(2),td:nth-child(3){white-space:nowrap}.status{font-size:12px;color:var(--muted)}.status.error{color:var(--red)}.status.success{color:var(--green)}.empty{text-align:center;padding:40px 16px;color:var(--muted)}aside{padding:22px}aside h3{margin:0 0 20px;font-size:17px}.field{margin-bottom:20px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}select,input[type=number]{width:100%;border:1px solid var(--line);border-radius:7px;padding:9px;background:white;color:var(--ink)}input[type=range]{width:100%;accent-color:var(--green)}.range-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.note{background:#f1f5ed;border-radius:8px;padding:12px;font-size:12px;color:#4d655a}.note strong{color:var(--ink)}.actions{padding:18px 20px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center}.actions .small{margin-left:auto}.progress-panel{margin-top:20px;padding:20px}.progress-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}progress{width:100%;height:10px;accent-color:var(--green)}#summary{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px}#downloadPanel{padding:15px;background:#eef4df;margin-top:12px;border-radius:8px}#downloadPanel p{margin:0 0 10px;font-size:13px}details{margin-top:20px;color:var(--muted);font-size:13px}summary{cursor:pointer;font-weight:600;color:var(--ink)}details ul{padding-left:22px}footer{margin-top:20px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}.hidden,[hidden]{display:none!important}#notice{margin:0 0 16px;padding:12px 16px;background:#fff1d8;border:1px solid #edd7b1;border-radius:8px;color:#724809;font-size:13px}.folder td{background:#f5f7f1;font-size:12px;color:#58715f;padding:7px 16px}@media(max-width:850px){.layout{grid-template-columns:1fr}aside{grid-row:1}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}header,main{padding-left:18px;padding-right:18px}.intro h2{font-size:26px}}@media(max-width:500px){.settings-grid{display:block}header .badge{display:none}td,th{padding:10px 8px}.actions .small{margin:0;width:100%}.progress-top{flex-direction:column}header p{font-size:11px}}
+.check-label{display:flex!important;align-items:center;gap:9px}.check-label input{width:17px;height:17px;accent-color:var(--green)}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo" aria-hidden="true">B</div><div><h1>BICS</h1><p>Batch Image Compression & Sanitation</p></div></div><span class="badge">● Offline · Your files stay here</span></header>
+<main>
+<section class="intro"><h2>Less file size. Less hidden information.</h2><p>Compress your images, remove source metadata, and keep your folders organized.</p></section>
+<div id="notice" role="alert" hidden></div>
+<div class="layout">
+<section class="card" aria-label="Image queue">
+<div id="drop" class="drop"><div class="drop-icon" aria-hidden="true">↧</div><strong>Drop images or folders here</strong><p>JPEG, PNG, BMP and supported TIFF · Subfolders included</p><div class="buttons"><button id="addFiles">Choose files</button><button id="addFolder">Choose folder</button></div></div>
+<input id="files" type="file" multiple accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff" hidden><input id="folders" type="file" webkitdirectory multiple hidden>
+<div class="queue-head"><div><h3>Your images <span id="count" class="small">0 files</span></h3><div id="totals" class="small">Up to 100 MB per file · 1 GB per batch</div></div><button id="clear" disabled>Clear</button></div>
+<div class="table-wrap"><table><thead><tr><th>File / folder</th><th>Original</th><th>Output</th><th>Status</th></tr></thead><tbody id="list"></tbody></table><div id="empty" class="empty">Your image queue will appear here.</div></div>
+<div class="actions"><button id="estimate" disabled>Estimate sizes</button><button id="start" class="primary" disabled>Process images</button><button id="cancel" class="danger" hidden>Cancel</button><span class="small">JPEG output · White background</span></div>
+</section>
+<aside class="card"><h3>Export settings</h3><div class="settings-grid">
+<div class="field"><label for="mode">Compression mode</label><select id="mode"><option value="quality">Quality level</option><option value="target">Target file size</option></select></div>
+<div class="field" id="qualityField"><label for="quality">JPEG quality <output id="qualityValue">80</output>%</label><input id="quality" type="range" min="0" max="100" value="80"><div class="range-labels"><span>Smaller file</span><span>Higher quality</span></div></div>
+<div class="field" id="targetField" hidden><label for="target">Maximum per image (KB)</label><input id="target" type="number" min="1" max="100000" step="1" value="500"><p class="small">1 KB = 1,000 bytes. Quality reduces to 20% before dimensions shrink. Minimum longest edge: 320 px, or the original if smaller.</p></div>
+<div class="field"><label for="destination">Save images to</label><select id="destination"><option value="directory">Selected folder</option><option value="zip">ZIP download</option></select><p class="small" id="destinationHint">Files are saved directly here; input subfolders are preserved.</p></div>
+<div class="field"><label class="check-label" for="sanitize"><input id="sanitize" type="checkbox" checked> Enable sanitation</label><p class="small">Removes metadata segments added during JPEG encoding. Source metadata is not copied during processing.</p></div>
+</div><div class="note"><strong>Image processing</strong><br>Orientation corrected. Supported colors rendered to sRGB. Transparent areas become white. Source metadata and thumbnails are never copied by the browser conversion.</div></aside>
+</div>
+<section class="card progress-panel" aria-label="Batch progress"><div class="progress-top"><strong id="state" role="status" aria-live="polite">Ready when you are</strong><span id="elapsed" class="small"></span></div><progress id="progress" value="0" max="1" aria-label="Files completed"></progress><div id="summary" aria-live="polite">Choose images to get started. Nothing is uploaded.</div><div id="downloadPanel" hidden><p id="downloadText"></p><button id="download" class="primary">Download ZIP & continue</button></div></section>
+<details><summary>Supported images, limits & privacy</summary><ul>
+<li>JPEG (8-bit grayscale/RGB), PNG (static, 8/16-bit) and common Windows BMP. Animated PNG, CMYK JPEG, HDR and unsupported color profiles are rejected. Untagged RGB is treated as sRGB.</li>
+<li>TIFF: classic little- or big-endian, single image, uncompressed strips, 8-bit grayscale (black/white-is-zero) or RGB, chunky pixels, no alpha or custom color profile. All eight orientation values are supported. Compressed, tiled, multipage, BigTIFF and other variants are skipped.</li>
+<li>Maximum 100 MB per file, 1 GB accepted input per batch, 40,000,000 pixels, and 10,000 px on either side. Dimensions are checked before decoding. One image is processed at a time.</li>
+<li>Size estimates perform a trial export without saving. Target mode never upscales; an unreachable target is reported instead of exporting a larger file.</li>
+<li>ZIPs are split at approximately 64 MB of output; processing pauses for each download to bound memory. A single larger output gets its own ZIP. Folder paths are preserved; conflicting names receive numeric suffixes.</li>
+<li>Cancel attempts to remove files created by the active batch. Existing files are untouched. Already-downloaded ZIPs cannot be recalled; any cleanup failures are reported.</li>
+<li>Source descriptive metadata is discarded, including GPS, timestamps, device data, comments and embedded thumbnails. File/folder names and visible image content are preserved and may still identify you. ZIP entry timestamps use a fixed date.</li>
+<li>Offline by design: no external libraries, network requests, telemetry or uploads. Latest desktop Chrome and Firefox are the target browsers.</li>
+</ul></details><footer><span>BICS / Version 1.0</span><span>Made for local files, built to travel.</span></footer>
+</main>
+<script>
+'use strict';
+// This function is serialized into a dedicated worker. It has no dependencies.
+function imageWorker() {
+  const fail = message => { throw new Error(message); };
+  const ascii = (a, p, n) => String.fromCharCode(...a.subarray(p, p + n));
+  function limits(w,h) {
+    if (!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1) fail('Invalid image dimensions.');
+    if(w>10000||h>10000) fail('Width or height exceeds 10,000 px.');
+    if(w*h>40000000) fail('Image exceeds 40,000,000 pixels.');
+  }
+  function icc(a) {
+    const d=new DataView(a.buffer,a.byteOffset,a.byteLength);
+    if(a.length<132||d.getUint32(0)!==a.length||ascii(a,36,4)!=='acsp') fail('Malformed color profile.');
+    if(![2,4].includes(a[8])||!['RGB ','GRAY'].includes(ascii(a,16,4))||!['XYZ ','Lab '].includes(ascii(a,20,4))||!['mntr','scnr'].includes(ascii(a,12,4))) fail('Unsupported color profile conversion.');
+    const count=d.getUint32(128);if(count>4096||132+count*12>a.length) fail('Malformed color profile tags.');
+    const tags=new Map();
+    for(let i=0;i<count;i++){const p=132+i*12,o=d.getUint32(p+4),n=d.getUint32(p+8);if(o<132+count*12||n<8||o+n>a.length)fail('Malformed color profile tag.');tags.set(ascii(a,p,4),{o,n});}
+    const rgb=ascii(a,16,4)==='RGB ',required=rgb?['wtpt','rXYZ','gXYZ','bXYZ','rTRC','gTRC','bTRC']:['wtpt','kTRC'];
+    if(ascii(a,20,4)!=='XYZ '||required.some(t=>!tags.has(t))||[...tags.keys()].some(t=>/^(A2B|B2A|D2B|B2D)/.test(t)))fail('Only matrix/TRC RGB or grayscale ICC profiles are supported.');
+    for(const key of required){const {o,n}=tags.get(key),type=ascii(a,o,4);if(key.endsWith('TRC')){if(type==='curv'){if(n<12||12+d.getUint32(o+8)*2>n)fail('Invalid ICC tone curve.');}else if(type==='para'){if(n<12)fail('Invalid ICC tone curve.');const count=[1,3,4,5,7][d.getUint16(o+8)];if(!count||12+count*4>n)fail('Unsupported ICC tone curve.');}else fail('Unsupported ICC tone curve.');}else if(type!=='XYZ '||n<20)fail('Invalid ICC color coordinates.');}
+  }
+  async function inflateProfile(a) {
+    if(typeof DecompressionStream==='undefined') fail('This browser cannot validate PNG color profiles.');
+    const reader=new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+    const chunks=[];let n=0;
+    try {while(true){const r=await reader.read();if(r.done)break;n+=r.value.length;if(n>4000000)fail('Color profile exceeds supported size.');chunks.push(r.value);}} finally {await reader.cancel().catch(()=>{});}
+    const all=new Uint8Array(n);let p=0;for(const c of chunks){all.set(c,p);p+=c.length;}icc(all);
+  }
+  function tiff(a) {
+    const d=new DataView(a.buffer,a.byteOffset,a.byteLength),le=a[0]===73;
+    const u16=p=>d.getUint16(p,le),u32=p=>d.getUint32(p,le);
+    if(u16(2)!==42)fail('BigTIFF is not supported.');
+    const off=u32(4);if(off<8||off+2>a.length)fail('Invalid TIFF directory.');
+    const n=u16(off),end=off+2+n*12;if(end+4>a.length)fail('Truncated TIFF directory.');
+    if(u32(end)!==0)fail('Multipage TIFF is not supported.');
+    const tags=new Map();
+    for(let i=0;i<n;i++){
+      const p=off+2+i*12,tag=u16(p),type=u16(p+2),count=u32(p+4);
+      if(tags.has(tag))fail('Duplicate TIFF tag.');
+      tags.set(tag,{p,type,count});
+    }
+    function get(tag,def){const e=tags.get(tag);if(!e)return def;const size={1:1,3:2,4:4}[e.type];if(!size||e.count>100000)fail('Unsupported TIFF tag encoding.');const start=e.count*size<=4?e.p+8:u32(e.p+8);if(start+e.count*size>a.length)fail('Truncated TIFF data.');return Array.from({length:e.count},(_,i)=>size===1?a[start+i]:size===2?u16(start+i*2):u32(start+i*4));}
+    const one=(tag,def)=>{const v=get(tag,[def]);if(v.length!==1)fail('Invalid TIFF scalar tag.');return v[0];};
+    const w=one(256,0),h=one(257,0);limits(w,h);
+    const photo=one(262,1),samples=one(277,1),orientation=one(274,1);
+    if(one(259,1)!==1)fail('Compressed TIFF is not supported; use uncompressed TIFF.');
+    if(one(284,1)!==1||one(317,1)!==1||one(266,1)!==1||get(339,[1]).some(x=>x!==1))fail('Unsupported TIFF pixel layout.');
+    if([322,323,324,325,330,338,34675,318,319,301,529,530,531,532].some(t=>tags.has(t)))fail('TIFF tiles, extra images, alpha or custom color conversion are not supported.');
+    const bits=get(258,[1]);
+    if(!((photo===2&&samples===3)||([0,1].includes(photo)&&samples===1))||bits.length!==samples||bits.some(x=>x!==8))fail('TIFF requires 8-bit grayscale or RGB pixels.');
+    if(orientation<1||orientation>8)fail('Invalid TIFF orientation.');
+    const offsets=get(273,[]),counts=get(279,[]),rows=one(278,h);
+    if(rows<1||offsets.length!==Math.ceil(h/rows)||counts.length!==offsets.length)fail('Invalid TIFF strips.');
+    for(let i=0;i<offsets.length;i++){const need=Math.min(rows,h-i*rows)*w*samples;if(counts[i]<need||offsets[i]+counts[i]>a.length)fail('Truncated TIFF strip.');}
+    return {type:'tiff',w,h,orientation,photo,samples,offsets,rows};
+  }
+  async function inspect(a) {
+    const d=new DataView(a.buffer,a.byteOffset,a.byteLength);
+    if(a.length<12)fail('File is truncated or unsupported.');
+    if(a[0]===255&&a[1]===216){
+      let p=2,w=0,h=0;const profiles=[];
+      while(p<a.length){if(a[p++]!==255)fail('Malformed JPEG marker.');while(a[p]===255)p++;const m=a[p++];if(m===218||m===217)break;if(m===1||(m>=208&&m<=215))continue;if(p+2>a.length)fail('Truncated JPEG.');const len=d.getUint16(p);if(len<2||p+len>a.length)fail('Truncated JPEG segment.');
+        if([192,193,194].includes(m)){if(len<8||a[p+2]!==8||![1,3].includes(a[p+7]))fail('Only 8-bit grayscale/RGB JPEG is supported (no CMYK).');h=d.getUint16(p+3);w=d.getUint16(p+5);limits(w,h);}
+        if(m===226&&ascii(a,p+2,12)==='ICC_PROFILE\0'){if(len<16)fail('Invalid JPEG color profile.');profiles.push({i:a[p+14],n:a[p+15],data:a.slice(p+16,p+len)});}
+        if(m===226&&ascii(a,p+2,4)==='MPF\0')fail('Multi-image or HDR JPEG is not supported.');
+        p+=len;
+      }
+      if(!w)fail('Unsupported or missing JPEG image header.');
+      if(profiles.length){profiles.sort((x,y)=>x.i-y.i);if(profiles.some((x,i)=>x.i!==i+1||x.n!==profiles.length))fail('Incomplete JPEG color profile.');const profile=new Uint8Array(profiles.reduce((n,x)=>n+x.data.length,0));let k=0;for(const x of profiles){profile.set(x.data,k);k+=x.data.length;}icc(profile);}
+      return {type:'jpeg',w,h};
+    }
+    if(ascii(a,0,8)==='\x89PNG\r\n\x1a\n'){
+      if(ascii(a,12,4)!=='IHDR'||d.getUint32(8)!==13)fail('Invalid PNG header.');
+      const w=d.getUint32(16),h=d.getUint32(20);limits(w,h);let p=8,ended=false,profile=false,srgb=false,customColor=false;
+      while(p+12<=a.length){const n=d.getUint32(p),type=ascii(a,p+4,4);if(p+12+n>a.length)fail('Truncated PNG.');
+        if(['acTL','cICP','mDCV','cLLI'].includes(type))fail('Animated or HDR PNG is not supported.');
+        if(type==='iCCP'){const start=p+8;let z=start;while(z<start+n&&a[z]!==0)z++;if(z===start||z-start>79||z+2>=start+n||a[z+1]!==0)fail('Invalid PNG color profile.');await inflateProfile(a.subarray(z+2,start+n));profile=true;}
+        if(type==='sRGB'){if(n!==1||a[p+8]>3)fail('Invalid PNG sRGB declaration.');srgb=true;}
+        if(type==='gAMA'){if(n!==4)fail('Invalid PNG gamma.');if(d.getUint32(p+8)!==45455)customColor=true;}
+        if(type==='cHRM'){if(n!==32)fail('Invalid PNG chromaticities.');if([31270,32900,64000,33000,30000,60000,15000,6000].some((v,i)=>d.getUint32(p+8+i*4)!==v))customColor=true;}
+        p+=n+12;if(type==='IEND'){ended=true;break;}
+      }if(!ended)fail('Missing PNG end marker.');if(customColor&&!profile&&!srgb)fail('Custom PNG gamma/chromaticities require a supported ICC profile.');return {type:'png',w,h};
+    }
+    if(ascii(a,0,2)==='BM'){
+      const size=d.getUint32(14,true);if(![40,108,124].includes(size)||a.length<14+size)fail('Unsupported BMP header.');
+      const w=d.getInt32(18,true),h=Math.abs(d.getInt32(22,true));limits(w,h);
+      if(d.getUint16(26,true)!==1||![1,4,8,16,24,32].includes(d.getUint16(28,true))||![0,3].includes(d.getUint32(30,true)))fail('Unsupported BMP compression or pixel layout.');
+      if(size>=108&&d.getUint32(70,true)!==0x73524742)fail('Only sRGB BMP color space is supported.');
+      return {type:'bmp',w,h};
+    }
+    if(['II','MM'].includes(ascii(a,0,2)))return tiff(a);
+    fail('Unsupported image format. Use JPEG, PNG, BMP or supported TIFF.');
+  }
+  function decodeTiff(a,info){
+    const {w,h,samples,rows,offsets,photo}=info,out=new Uint8ClampedArray(w*h*4);let q=0;
+    for(let y=0;y<h;y++){let p=offsets[Math.floor(y/rows)]+(y%rows)*w*samples;for(let x=0;x<w;x++){if(samples===3){out[q++]=a[p++];out[q++]=a[p++];out[q++]=a[p++];}else{const v=photo===0?255-a[p++]:a[p++];out[q++]=v;out[q++]=v;out[q++]=v;}out[q++]=255;}}
+    const c=new OffscreenCanvas(w,h);c.getContext('2d',{colorSpace:'srgb'}).putImageData(new ImageData(out,w,h),0,0);return c;
+  }
+  function stripMetadata(a){
+    const d=new DataView(a.buffer,a.byteOffset,a.byteLength),parts=[a.subarray(0,2)];let p=2;
+    if(a[0]!==255||a[1]!==216)fail('Browser did not produce JPEG.');
+    while(p<a.length){const start=p;if(a[p++]!==255)fail('Invalid encoded JPEG.');while(a[p]===255)p++;const m=a[p++];if(m===218||m===217){parts.push(a.subarray(start));return new Blob(parts,{type:'image/jpeg'});}const n=d.getUint16(p);if(n<2||p+n>a.length)fail('Invalid encoded JPEG segment.');p+=n;if(!((m>=224&&m<=239)||m===254))parts.push(a.subarray(start,p));}
+    fail('Incomplete encoded JPEG.');
+  }
+  async function process(buffer,settings){
+    const a=new Uint8Array(buffer),info=await inspect(a);postMessage({progress:'Decoding '+info.w+' × '+info.h});
+    let source,base,scaled;
+    try{
+      source=info.type==='tiff'?decodeTiff(a,info):await createImageBitmap(new Blob([a],{type:'image/'+info.type}),{imageOrientation:'from-image',colorSpaceConversion:'default'});
+      limits(source.width,source.height);
+      const o=info.type==='tiff'?info.orientation:1,swap=o>=5;
+      base=new OffscreenCanvas(swap?source.height:source.width,swap?source.width:source.height);
+      const ctx=base.getContext('2d',{alpha:false,colorSpace:'srgb'});if(!ctx)fail('sRGB canvas is unavailable.');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,base.width,base.height);
+      const w=source.width,h=source.height,transforms={1:[1,0,0,1,0,0],2:[-1,0,0,1,w,0],3:[-1,0,0,-1,w,h],4:[1,0,0,-1,0,h],5:[0,1,1,0,0,0],6:[0,1,-1,0,h,0],7:[0,-1,-1,0,h,w],8:[0,-1,1,0,0,w]};
+      ctx.setTransform(...transforms[o]);ctx.drawImage(source,0,0);source.close?.();if(source instanceof OffscreenCanvas){source.width=1;source.height=1;}source=null;
+      const encode=async(c,q)=>{const blob=await c.convertToBlob({type:'image/jpeg',quality:q});return settings.sanitize?stripMetadata(new Uint8Array(await blob.arrayBuffer())):blob;};
+      let output,q=settings.quality/100,width=base.width,height=base.height;
+      if(settings.mode==='quality')output=await encode(base,q);
+      else{
+        const target=settings.target,minEdge=Math.min(320,Math.max(width,height));let canvas=base;
+        for(let round=0;round<45;round++){
+          postMessage({progress:'Finding target size · '+width+' × '+height});
+          const hi=await encode(canvas,.95);
+          if(hi.size<=target){output=hi;q=.95;break;}
+          const low=await encode(canvas,.20);
+          if(low.size<=target){let left=.2,right=.95;output=low;q=.2;for(let i=0;i<7;i++){const mid=(left+right)/2,b=await encode(canvas,mid);if(b.size<=target){left=mid;output=b;q=mid;}else right=mid;}break;}
+          if(Math.max(width,height)<=minEdge)fail('Target cannot be reached at 20% quality and minimum dimensions.');
+          const factor=Math.max(minEdge/Math.max(width,height),.85);const long=Math.max(minEdge,Math.floor(Math.max(width,height)*factor));
+          width=Math.max(1,Math.round(base.width*long/Math.max(base.width,base.height)));height=Math.max(1,Math.round(base.height*long/Math.max(base.width,base.height)));
+          if(scaled){scaled.width=1;scaled.height=1;}scaled=new OffscreenCanvas(width,height);const c=scaled.getContext('2d',{alpha:false,colorSpace:'srgb'});c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(base,0,0,width,height);canvas=scaled;
+        }
+        if(!output)fail('Target search did not converge.');
+      }
+      return {blob:output,width,height,quality:Math.round(q*100)};
+    }finally{source?.close?.();if(source instanceof OffscreenCanvas){source.width=1;source.height=1;}if(base){base.width=1;base.height=1;}if(scaled){scaled.width=1;scaled.height=1;}}
+  }
+  self.onmessage=async e=>{try{postMessage({result:await process(e.data.buffer,e.data.settings)});}catch(error){postMessage({error:error instanceof RangeError?'Malformed image or invalid header bounds.':error.message||'Image processing failed.'});}};
+}
+
+const $=id=>document.getElementById(id),MB=1000000,ZIP_LIMIT=64*MB;
+let items=[],busy=false,loading=false,cancelled=false,worker=null,rejectWorker=null,zipResume=null,zipURL=null,activeWrite=null,created=[],dirs=[],timer=null,runId=0;
+const bytes=n=>n<1000?n+' B':n<MB?(n/1000).toFixed(1)+' KB':(n/MB).toFixed(1)+' MB';
+const message=t=>{$('notice').textContent=t;$('notice').hidden=!t;};
+const safePart=s=>{let out=s.normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/g,'');if(!out||out==='.'||out==='..')out='_';if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(out))out='_'+out;return out.slice(0,160);};
+const safePath=s=>s.split(/[\/\\]/).filter(Boolean).map(safePart).join('/');
+function settings(){const target=Number($('target').value);if($('mode').value==='target'&&(!Number.isInteger(target)||target<1||target>100000))throw Error('Enter a target from 1 to 100,000 KB.');return {mode:$('mode').value,quality:Number($('quality').value),target:target*1000,sanitize:$('sanitize').checked};}
+function controls(){for(const id of ['addFiles','addFolder','clear','estimate','start','mode','quality','target','destination','sanitize'])$(id).disabled=busy||loading||(['clear','estimate','start'].includes(id)&&!items.length);$('cancel').hidden=!busy;$('cancel').disabled=cancelled;}
+function render(){const body=$('list');body.replaceChildren();let lastFolder=null;for(const item of items){const folder=item.path.includes('/')?item.path.slice(0,item.path.lastIndexOf('/')):'';if(folder&&folder!==lastFolder){const tr=document.createElement('tr');tr.className='folder';const td=document.createElement('td');td.colSpan=4;td.textContent='▸ '+folder;tr.append(td);body.append(tr);}lastFolder=folder;const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=item.path.split('/').pop();name.title=item.path;const original=document.createElement('td');original.textContent=bytes(item.file.size);const out=document.createElement('td');out.textContent=item.output?bytes(item.output):'—';const status=document.createElement('td');status.className='status '+(item.error?'error':item.done?'success':'');status.textContent=item.status;tr.append(name,original,out,status);body.append(tr);item.statusNode=status;item.outputNode=out;}$('empty').hidden=items.length>0;$('count').textContent=items.length+' files';$('totals').textContent=bytes(items.reduce((n,x)=>n+(x.rejected?0:x.file.size),0))+' accepted input · 1 GB maximum';controls();}
+function update(item,status,error=false){item.status=status;item.error=error;item.statusNode.textContent=status;item.statusNode.className='status '+(error?'error':item.done?'success':'');item.outputNode.textContent=item.output?bytes(item.output):'—';}
+function add(file,path){let reason='';if(file.size>100*MB)reason='Skipped: exceeds 100 MB.';else if(items.reduce((n,x)=>n+(x.rejected?0:x.file.size),0)+file.size>1000*MB)reason='Skipped: batch would exceed 1 GB.';else if(!/\.(jpe?g|png|bmp|tiff?)$/i.test(file.name))reason='Skipped: unsupported file extension.';items.push({file,path,rejected:!!reason,error:!!reason,status:reason||'Ready',initial:reason});}
+async function collect(task){if(busy||loading)return;loading=true;controls();message('');$('state').textContent='Discovering files…';try{await task();}catch(e){message('Some files could not be read: '+e.message);}finally{loading=false;render();$('state').textContent='Ready · '+items.length+' files';}}
+async function walk(entry,prefix=''){if(entry.isFile){const f=await new Promise((resolve,reject)=>entry.file(resolve,reject));add(f,prefix+f.name);}else if(entry.isDirectory){const reader=entry.createReader();while(true){const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));if(!batch.length)break;for(const child of batch)await walk(child,prefix+entry.name+'/');}}}
+$('addFiles').onclick=()=>$('files').click();$('addFolder').onclick=()=>$('folders').click();
+for(const id of ['files','folders'])$(id).onchange=e=>{const files=Array.from(e.target.files);e.target.value='';collect(async()=>{for(const f of files)add(f,f.webkitRelativePath||f.name);});};
+for(const name of ['dragenter','dragover'])$('drop').addEventListener(name,e=>{e.preventDefault();if(!busy&&!loading)$('drop').classList.add('over');});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');const entries=Array.from(e.dataTransfer.items||[]).filter(x=>x.kind==='file').map(x=>({entry:x.webkitGetAsEntry?.(),file:x.getAsFile()}));const fallback=Array.from(e.dataTransfer.files);collect(async()=>{if(entries.length){for(const x of entries){if(x.entry)await walk(x.entry);else if(x.file)add(x.file,x.file.name);}}else for(const f of fallback)add(f,f.name);});});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+$('clear').onclick=()=>{items=[];render();$('state').textContent='Ready when you are';$('summary').textContent='Choose images to get started.';$('progress').value=0;message('');};
+function invalidate(){for(const i of items){i.output=0;i.done=false;i.error=i.rejected;i.status=i.initial||'Ready';}render();}
+$('mode').onchange=()=>{$('qualityField').hidden=$('mode').value==='target';$('targetField').hidden=$('mode').value!=='target';invalidate();};$('quality').oninput=()=>{$('qualityValue').value=$('quality').value;invalidate();};$('target').onchange=invalidate;$('sanitize').onchange=invalidate;
+if(!window.showDirectoryPicker){$('destination').value='zip';$('destination').querySelector('[value=directory]').disabled=true;}
+function destinationHint(){$('destinationHint').textContent=$('destination').value==='zip'?'ZIP downloads preserve folders. Large batches pause for each part.':'Files are saved directly here; input subfolders are preserved.';}$('destination').onchange=destinationHint;destinationHint();
+function work(buffer,config,onprogress){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(new Blob(['('+imageWorker.toString()+')()'],{type:'text/javascript'}));worker=new Worker(url);URL.revokeObjectURL(url);rejectWorker=reject;const finish=()=>{worker?.terminate();worker=null;rejectWorker=null;};worker.onmessage=e=>{if(e.data.progress){onprogress(e.data.progress);return;}finish();e.data.error?reject(Error(e.data.error)):resolve(e.data.result);};worker.onerror=e=>{finish();reject(Error(e.message||'Image worker failed.'));};worker.postMessage({buffer,settings:config},[buffer]);});}
+const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+function crc32(a){let n=0xffffffff;for(const b of a)n=crcTable[(n^b)&255]^(n>>>8);return (n^0xffffffff)>>>0;}
+async function zip(entries){const parts=[],central=[];let offset=0,centralSize=0;const encoder=new TextEncoder();for(const e of entries){const data=new Uint8Array(await e.blob.arrayBuffer()),name=encoder.encode(e.path),crc=crc32(data),local=new Uint8Array(30+name.length),ld=new DataView(local.buffer);ld.setUint32(0,0x04034b50,true);ld.setUint16(4,20,true);ld.setUint16(6,0x800,true);ld.setUint16(12,33,true);ld.setUint32(14,crc,true);ld.setUint32(18,data.length,true);ld.setUint32(22,data.length,true);ld.setUint16(26,name.length,true);local.set(name,30);parts.push(local,e.blob);const c=new Uint8Array(46+name.length),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);c.set(name,46);central.push(c);centralSize+=c.length;offset+=local.length+data.length;}
+const end=new Uint8Array(22),d=new DataView(end.buffer);d.setUint32(0,0x06054b50,true);d.setUint16(8,entries.length,true);d.setUint16(10,entries.length,true);d.setUint32(12,centralSize,true);d.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});}
+async function offerZip(entries,part){const blob=await zip(entries);if(cancelled)return;zipURL=URL.createObjectURL(blob);$('downloadText').textContent='Part '+part+' is ready: '+entries.length+' images, '+bytes(blob.size)+'. Download to continue. Previously downloaded parts remain if you cancel.';$('downloadPanel').hidden=false;$('state').textContent='Waiting for ZIP download';await new Promise(resolve=>{zipResume=resolve;$('download').onclick=()=>{const url=zipURL,a=document.createElement('a');a.href=url;a.download='BICS-'+runId+'-part-'+part+'.zip';document.body.append(a);a.click();a.remove();zipURL=null;setTimeout(()=>URL.revokeObjectURL(url),15000);zipResume=null;resolve();};});$('downloadPanel').hidden=true;}
+async function exists(dir,name){try{await dir.getFileHandle(name);return true;}catch(e){if(e.name==='TypeMismatchError')return true;if(e.name==='NotFoundError')return false;throw e;}}
+async function save(root,path,blob){
+ const parts=path.split('/');let dir=root;
+ for(const name of parts.slice(0,-1)){try{dir=await dir.getDirectoryHandle(name);}catch(e){if(e.name!=='NotFoundError')throw e;const parent=dir;dir=await parent.getDirectoryHandle(name,{create:true});dirs.push({parent,name,handle:dir});}}
+ let name=parts.at(-1),n=1;const stem=name.replace(/\.jpg$/i,'');while(await exists(dir,name))name=stem+' ('+(n++)+').jpg';if(cancelled)return;
+ const handle=await dir.getFileHandle(name,{create:true}),record={dir,name,handle};created.push(record);if(cancelled)return;
+ try{activeWrite=await handle.createWritable();await activeWrite.write(blob);if(cancelled)await activeWrite.abort();else await activeWrite.close();}
+ catch(e){try{await activeWrite?.abort();}catch{}try{const current=await dir.getFileHandle(name);if(!await current.isSameEntry(handle))throw Error('file changed');await dir.removeEntry(name);created=created.filter(x=>x!==record);}catch(cleanupError){throw Error(e.message+'; incomplete output could not be removed: '+name+' ('+cleanupError.message+')');}throw e;}
+ finally{activeWrite=null;}
+}
+async function cleanup(){const failures=[];for(const f of created.slice().reverse()){try{const current=await f.dir.getFileHandle(f.name);if(!await current.isSameEntry(f.handle))throw Error('file changed');await f.dir.removeEntry(f.name);}catch(e){if(e.name!=='NotFoundError')failures.push(f.name+': '+e.message);}}for(const d of dirs.slice().reverse()){try{const current=await d.parent.getDirectoryHandle(d.name);if(!await current.isSameEntry(d.handle))throw Error('folder changed');await d.parent.removeEntry(d.name);}catch(e){if(e.name!=='NotFoundError')failures.push(d.name+': '+e.message);}}return failures;}
+function uniquePath(path,used){const clean=safePath(path),base=clean.replace(/\.[^/.]*$/,'')+'.jpg';let out=base,n=1;while(used.has(out.toLowerCase()))out=base.slice(0,-4)+' ('+(n++)+').jpg';used.add(out.toLowerCase());return out;}
+async function run(estimate){if(busy||loading)return;let config;try{config=settings();}catch(e){message(e.message);return;}busy=true;cancelled=false;created=[];dirs=[];controls();message('');let root=null;const began=Date.now();runId=began;let success=0,totalOut=0,totalIn=0,entries=[],zipBytes=0,part=1,fatal='';const used=new Set();
+// Reserve folder paths before naming outputs so a JPEG cannot block a folder.
+for(const item of items){const parts=safePath(item.path).split('/');for(let n=1;n<parts.length;n++)used.add(parts.slice(0,n).join('/').toLowerCase());}
+try{
+ if(!estimate&&$('destination').value==='directory'){root=await window.showDirectoryPicker({mode:'readwrite'});if(cancelled)return;}
+ for(const i of items){i.output=0;i.done=false;i.error=i.rejected;update(i,i.initial||'Queued',i.rejected);}
+ $('progress').max=items.length;$('progress').value=0;$('summary').textContent=estimate?'Trial exports are calculated without saving files.':'Processing locally. Source files are never changed.';
+ timer=setInterval(()=>{$('elapsed').textContent=Math.floor((Date.now()-began)/1000)+'s elapsed';},1000);
+ for(let index=0;index<items.length&&!cancelled;index++){
+  const item=items[index];$('state').textContent=(estimate?'Estimating ':'Processing ')+(index+1)+' of '+items.length+' · '+(items.length-index)+' remaining';
+  if(!item.rejected){try{update(item,'Reading…');const buffer=await item.file.arrayBuffer();if(cancelled)break;const result=await work(buffer,config,t=>update(item,t));if(cancelled)break;item.output=result.blob.size;
+    if(!estimate){const path=uniquePath(item.path,used);if(root){update(item,'Saving…');await save(root,path,result.blob);}else{if(entries.length&&(zipBytes+result.blob.size>ZIP_LIMIT||entries.length>=5000)){await offerZip(entries,part++);entries=[];zipBytes=0;if(cancelled)break;}entries.push({path,blob:result.blob});zipBytes+=result.blob.size;}}
+    if(cancelled)break;success++;totalOut+=result.blob.size;totalIn+=item.file.size;item.done=true;update(item,(estimate?'Estimated':'Processed')+' · '+result.width+'×'+result.height+' · '+result.quality+'%');
+  }catch(e){if(cancelled)break;update(item,'Skipped: '+e.message,true);}}
+  $('progress').value=index+1;
+ }
+ if(!estimate&&!cancelled&&entries.length)await offerZip(entries,part);
+}catch(e){if(e.name!=='AbortError')fatal=e.message;else cancelled=true;}
+finally{
+ clearInterval(timer);worker?.terminate();worker=null;rejectWorker=null;entries=[];
+ let failures=[];if(cancelled)failures=await cleanup();
+ if(zipURL){URL.revokeObjectURL(zipURL);zipURL=null;}$('downloadPanel').hidden=true;
+ if(cancelled)for(const i of items)if(!i.rejected&&!i.error)update(i,'Cancelled'+(estimate?'':' · cleanup attempted'));
+ const errors=items.filter(i=>i.error).map(i=>i.path+' — '+i.status);
+ $('state').textContent=cancelled?'Cancelled':fatal?'Batch stopped':estimate?'Estimates ready':'Batch complete';
+ const savings=totalIn?Math.round((1-totalOut/totalIn)*100):0;
+ $('summary').textContent=(cancelled?'Cancelled. Already-downloaded ZIPs remain.':fatal?'Batch error: '+fatal:success+' images '+(estimate?'estimated':'processed')+' · '+bytes(totalIn)+' → '+bytes(totalOut)+' ('+(savings>=0?savings+'% smaller':Math.abs(savings)+'% larger')+').'+(root?' Saved in '+root.name+'.':''))+(errors.length?'\n\n'+errors.length+' skipped / failed:\n'+errors.join('\n'):'')+(failures.length?'\n\nCleanup could not remove:\n'+failures.join('\n'):'');
+ busy=false;controls();
+}}
+$('estimate').onclick=()=>run(true);$('start').onclick=()=>run(false);$('cancel').onclick=()=>{cancelled=true;worker?.terminate();worker=null;rejectWorker?.(Error('Cancelled'));rejectWorker=null;zipResume?.();zipResume=null;$('state').textContent='Cancelling and cleaning up…';$('cancel').disabled=true;};
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue='';}});
+if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap){message('This browser lacks required image-processing features. Use the latest desktop Chrome or Firefox.');$('start').hidden=true;$('estimate').hidden=true;}
+</script>
+</body>
+</html>
