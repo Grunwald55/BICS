@@ -1,5 +1,4 @@
-# BICS
-Batch Image Compression and Sanitation
+# Batch Image Compression and Sanitation (BICS)
 
 BICS is an offline browser tool for batch image compression and metadata removal.
 It converts JPEG, PNG, BMP, and supported TIFF images to JPEG, with adjustable
