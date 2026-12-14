@@ -8,6 +8,19 @@ images are never uploaded.
 
 Open `BICS.html` in a modern desktop browser to get started.
 
+## HDR JPEG input
+
+BICS converts supported iPhone HDR and Ultra HDR JPEGs to standard sRGB
+JPEGs. It reads the SDR base image, applies orientation and color conversion,
+and discards the gain map. The result retains the standard exposure and loses
+the extra highlight brightness visible on an HDR display. This happens even
+with sanitation turned off. The status column identifies HDR to SDR conversions.
+
+Supported files contain a base JPEG followed by a single recognized gain map
+with an MPF index or supported Google Container XMP. BICS skips unrelated
+multi-picture files, reverse gain maps with an HDR base, and invalid image
+boundaries. Existing dimension and color profile limits still apply.
+
 ## Saving images
 
 Choose an option under **Save images to**, then click **Process images**.
