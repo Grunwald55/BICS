@@ -359,12 +359,62 @@ function render(){$('recovery').hidden=true;const body=$('list');body.replaceChi
 function update(item,status,error=false){item.status=status;item.error=error;item.statusNode.textContent=status;item.statusNode.className='status '+(error?'error':item.done?'success':'');item.outputNode.textContent=item.output?bytes(item.output):'—';}
 function add(file,path){let reason='';if(file.size>100*MB)reason='Skipped: exceeds 100 MB.';else if(items.reduce((n,x)=>n+(x.rejected?0:x.file.size),0)+file.size>1000*MB)reason='Skipped: batch would exceed 1 GB.';else if(!/\.(jpe?g|png|bmp|tiff?)$/i.test(file.name))reason='Skipped: unsupported file extension.';items.push({file,path,rejected:!!reason,error:!!reason,status:reason||'Ready',initial:reason});}
 async function collect(task){if(busy||loading)return;loading=true;controls();message('');$('state').textContent='Discovering files…';try{await task();}catch(e){message('Some files could not be read: '+e.message);}finally{loading=false;render();$('state').textContent='Ready · '+items.length+' files';}}
-async function walk(entry,prefix=''){if(entry.isFile){const f=await new Promise((resolve,reject)=>entry.file(resolve,reject));add(f,prefix+f.name);}else if(entry.isDirectory){const reader=entry.createReader();while(true){const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));if(!batch.length)break;for(const child of batch)await walk(child,prefix+entry.name+'/');}}}
+// Capture both APIs during the drop event, before the drag data store is protected.
+function droppedItem(item){
+ let entry=null,file=null;
+ try{entry=item.webkitGetAsEntry?.();}catch{/* The direct File may still be available. */}
+ // A directory can also expose a zero-byte File placeholder.
+ if(!entry?.isDirectory){
+  try{file=item.getAsFile();}catch{/* Fall back to the file entry. */}
+ }
+ return {entry,file};
+}
+async function importDrop(sources){
+ const before=items.length,failed=[];
+ async function visit({entry,file},prefix=''){
+  const path=prefix+(file?.name||entry?.name||'Unknown item');
+  try{
+   if(entry?.isDirectory){
+    const reader=entry.createReader();
+    while(true){
+     const batch=await new Promise((resolve,reject)=>reader.readEntries(resolve,reject));
+     if(!batch.length)break;
+     for(const child of batch)await visit({entry:child},path+'/');
+    }
+   }else{
+    if(!file&&entry?.isFile)file=await new Promise((resolve,reject)=>entry.file(resolve,reject));
+    if(file)add(file,prefix+file.name);
+    else failed.push(path);
+   }
+  }catch{failed.push(path);}
+ }
+ for(const source of sources)await visit(source);
+ if(failed.length){
+  const names=failed.slice(0,5).join(', ')+(failed.length>5?'…':'');
+  const queued=items.slice(before).filter(item=>!item.rejected).length;
+  message('Files queued: '+queued+'. Could not read '+failed.length+(failed.length===1?' item: ':' items: ')+names+'. Try Choose files or Choose folder.');
+ }
+}
 $('addFiles').onclick=()=>$('files').click();$('addFolder').onclick=()=>$('folders').click();
 for(const id of ['files','folders'])$(id).onchange=e=>{const files=Array.from(e.target.files);e.target.value='';collect(async()=>{for(const f of files)add(f,f.webkitRelativePath||f.name);});};
 for(const name of ['dragenter','dragover'])$('drop').addEventListener(name,e=>{e.preventDefault();if(!busy&&!loading)$('drop').classList.add('over');});
 $('drop').addEventListener('dragleave',()=>$('drop').classList.remove('over'));
-$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');const entries=Array.from(e.dataTransfer.items||[]).filter(x=>x.kind==='file').map(x=>({entry:x.webkitGetAsEntry?.(),file:x.getAsFile()}));const fallback=Array.from(e.dataTransfer.files);collect(async()=>{if(entries.length){for(const x of entries){if(x.entry)await walk(x.entry);else if(x.file)add(x.file,x.file.name);}}else for(const f of fallback)add(f,f.name);});});
+$('drop').addEventListener('drop',e=>{
+ e.preventDefault();$('drop').classList.remove('over');
+ collect(()=>{
+  const sources=Array.from(e.dataTransfer.items||[]).filter(item=>item.kind==='file').map(droppedItem);
+  const files=e.dataTransfer.files;
+  if(!sources.length){
+   for(const file of files)sources.push({file});
+  }else if(files.length===sources.length){
+   // Match by position only when the file lists align.
+   sources.forEach((source,i)=>{
+    if(!source.entry?.isDirectory&&!source.file)source.file=files[i];
+   });
+  }
+  return importDrop(sources);
+ });
+});
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
 $('clear').onclick=()=>{items=[];render();$('state').textContent='Ready when you are';$('summary').textContent='Choose images to get started.';$('progress').value=0;message('');};
 function invalidate(){for(const i of items){i.output=0;i.done=false;i.error=i.rejected;i.status=i.initial||'Ready';}render();}
