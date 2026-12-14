@@ -23,19 +23,22 @@ boundaries. Existing dimension and color profile limits still apply.
 
 ## Saving images
 
-Choose an option under **Save images to**, then click **Process images**.
+**Save images to** defaults to **Save as (one image)** on startup and after
+**Clear**. Adding a second image switches to **Selected folder**, or **ZIP
+download** if the browser lacks folder access. You can change the destination
+before clicking **Process images**.
 
-- **ZIP download** (default) preserves subfolders and uses your browser's
+- **ZIP download** preserves subfolders and uses your browser's
   download settings. Click **Download ZIP & continue** for each part. Large
   batches split at about 64 MB. Extract the ZIP to use the JPEGs.
 - **Selected folder** writes directly into a folder you choose. BICS preserves
   subfolders and adds numbers to avoid overwriting files. This option is
   disabled when the browser does not support direct folder access.
-- **Save As (one JPEG)** is available with one image in the queue. After
+- **Save as (one image)** is disabled only for multiple images. After
   processing, click **Save As…** and choose a new filename. BICS suggests
   a name like `photo-BICS.jpg` and refuses to replace a nonempty file.
   You can also click **Download JPEG**. In browsers without a save picker,
-  choose **JPEG download (one image)**.
+  use **Download JPEG** directly.
 
 ### Windows 11 folder restrictions
 

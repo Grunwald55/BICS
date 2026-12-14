@@ -42,11 +42,14 @@ def test_files(page, root):
 
     # On about:blank Chromium rejects entry.file() with the EncodingError in #4.
     page.set_content(HTML.read_text(encoding='utf8'))
+    assert page.input_value('#destination') == 'single'
     drop(page, files[:1])
+    assert page.input_value('#destination') == 'single'
     assert page.locator('#list td[title]').count() == 1
     assert page.is_hidden('#notice')
     page.click('#clear')
     drop(page, files)
+    assert page.input_value('#destination') == 'zip'  # No folder picker on about:blank
     assert page.is_hidden('#notice')
     expected = [path.stem + '.jpg' for path in files]
     check_zip(page, expected)
@@ -56,11 +59,21 @@ def test_files(page, root):
     page.goto('http://localhost/')
     drop(page, [files[0], folder, *files[1:]])
     assert page.is_hidden('#notice')
+    assert page.input_value('#destination') == 'directory'
+    single = page.locator('#destination option[value=single]')
+    assert single.inner_text() == 'Save as (one image)'
+    assert single.is_disabled()
+    page.select_option('#destination', 'zip')
     check_zip(page, expected + ['folder/nested/e.jpg'])
     page.click('#clear')
+    assert single.is_enabled() and page.input_value('#destination') == 'single'
     page.set_input_files('#folders', folder)
+    assert single.is_enabled() and page.input_value('#destination') == 'single'
+    page.set_input_files('#files', files[0])
+    assert single.is_disabled() and page.input_value('#destination') == 'directory'
     assert 'folder/nested' in page.inner_text('#list')
     page.click('#clear')
+    assert single.is_enabled() and page.input_value('#destination') == 'single'
 
 
 def test_fallbacks(page):

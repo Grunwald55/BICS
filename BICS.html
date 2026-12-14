@@ -54,7 +54,7 @@ SOFTWARE.
 <select id="destination" aria-describedby="destinationHint">
 <option value="zip">ZIP download</option>
 <option value="directory">Selected folder</option>
-<option value="single">Save As (one JPEG)</option>
+<option value="single" selected>Save as (one image)</option>
 </select><p class="small" id="destinationHint" aria-live="polite"></p></div>
 <div class="field"><label class="check-label" for="sanitize"><input id="sanitize" type="checkbox" checked> Enable sanitation</label><p class="small">Removes metadata segments added during JPEG encoding. Source metadata is not copied during processing.</p></div>
 </div><div class="note"><strong>Image processing</strong><br>Orientation corrected. Supported colors rendered to sRGB. Transparent areas become white. Source metadata and thumbnails are never copied by the browser conversion.</div></aside>
@@ -351,8 +351,10 @@ const safePath=s=>s.split(/[\/\\]/).filter(Boolean).map(safePart).join('/');
 function settings(){const target=Number($('target').value);if($('mode').value==='target'&&(!Number.isInteger(target)||target<1||target>100000))throw Error('Enter a target from 1 to 100,000 KB.');return {mode:$('mode').value,quality:Number($('quality').value),target:target*1000,sanitize:$('sanitize').checked};}
 function controls(){
  const single=$('destination').querySelector('[value=single]');
- single.disabled=items.length!==1||items[0].rejected;
- if(single.disabled&&single.selected)$('destination').value='zip';
+ // Switch defaults only when entering batch mode. Keep manual choices during processing.
+ const batch=items.length>1;
+ if(batch&&!single.disabled)$('destination').value=canPickFolder?'directory':'zip';
+ single.disabled=batch;
  destinationHint();
  for(const id of ['addFiles','addFolder','clear','estimate','start','mode','quality','target','destination','sanitize'])$(id).disabled=busy||loading||(['clear','estimate','start'].includes(id)&&!items.length);$('cancel').hidden=!busy;$('cancel').disabled=cancelled;}
 function render(){$('recovery').hidden=true;const body=$('list');body.replaceChildren();let lastFolder=null;for(const item of items){const folder=item.path.includes('/')?item.path.slice(0,item.path.lastIndexOf('/')):'';if(folder&&folder!==lastFolder){const tr=document.createElement('tr');tr.className='folder';const td=document.createElement('td');td.colSpan=4;td.textContent='▸ '+folder;tr.append(td);body.append(tr);}lastFolder=folder;const tr=document.createElement('tr');const name=document.createElement('td');name.textContent=item.path.split('/').pop();name.title=item.path;const original=document.createElement('td');original.textContent=bytes(item.file.size);const out=document.createElement('td');out.textContent=item.output?bytes(item.output):'—';const status=document.createElement('td');status.className='status '+(item.error?'error':item.done?'success':'');status.textContent=item.status;tr.append(name,original,out,status);body.append(tr);item.statusNode=status;item.outputNode=out;}$('empty').hidden=items.length>0;$('count').textContent=items.length+' files';$('totals').textContent=bytes(items.reduce((n,x)=>n+(x.rejected?0:x.file.size),0))+' accepted input · 1 GB maximum';controls();}
@@ -416,13 +418,12 @@ $('drop').addEventListener('drop',e=>{
  });
 });
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
-$('clear').onclick=()=>{items=[];render();$('state').textContent='Ready when you are';$('summary').textContent='Choose images to get started.';$('progress').value=0;message('');};
+$('clear').onclick=()=>{items=[];$('destination').value='single';render();$('state').textContent='Ready when you are';$('summary').textContent='Choose images to get started.';$('progress').value=0;message('');};
 function invalidate(){for(const i of items){i.output=0;i.done=false;i.error=i.rejected;i.status=i.initial||'Ready';}render();}
 $('mode').onchange=()=>{$('qualityField').hidden=$('mode').value==='target';$('targetField').hidden=$('mode').value!=='target';invalidate();};$('quality').oninput=()=>{$('qualityValue').value=$('quality').value;invalidate();};$('target').onchange=invalidate;$('sanitize').onchange=invalidate;
 const canPickFolder=typeof window.showDirectoryPicker==='function';
 const canSaveAs=typeof window.showSaveFilePicker==='function';
 $('destination').querySelector('[value=directory]').disabled=!canPickFolder;
-if(!canSaveAs)$('destination').querySelector('[value=single]').textContent='JPEG download (one image)';
 $('saveAs').hidden=!canSaveAs;
 function destinationHint(){
  const hints={
